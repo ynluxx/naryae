@@ -1,0 +1,19 @@
+name: check-syntax
+
+# Guardián: valida el <script> en línea de index.html en cada push y PR; falla en rojo si no parsea.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validar sintaxis del script en línea
+        run: ./scripts/check-syntax.sh
