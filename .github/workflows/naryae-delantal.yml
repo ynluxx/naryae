@@ -1,0 +1,21 @@
+name: quitar-talla-2-delantal
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Quitar la Talla 2 del delantal
+        run: |
+          set -euo pipefail
+          sed -i "s/\[\['Talla 2',12000\],//" index.html
+          if grep -q "Talla 2" index.html; then echo "queda Talla 2"; exit 1; fi
+          git config user.name "ynluxx"
+          git config user.email "naranjobrehinnne@gmail.com"
+          git diff --stat
+          git commit -am "Quita la Talla 2 del delantal (precio fuera de la lista 2027)"
+          git push origin HEAD:main
