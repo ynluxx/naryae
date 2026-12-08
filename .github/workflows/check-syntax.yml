@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: '20'
       - name: Validar sintaxis del script en línea
-        run: ./scripts/check-syntax.sh
+        run: bash scripts/check-syntax.sh
