@@ -9,13 +9,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Quitar la Talla 2 del delantal
+      - name: Reparar el grupo de tallas del delantal
         run: |
           set -euo pipefail
-          sed -i "s/\[\['Talla 2',12000\],//" index.html
-          if grep -q "Talla 2" index.html; then echo "queda Talla 2"; exit 1; fi
+          python3 - <<'PY'
+          import re
+          p='index.html'
+          s=open(p,encoding='utf-8').read()
+          bad="incluidos.',['Talla 4',14000]"
+          good="incluidos.',[['Talla 4',14000]"
+          assert s.count(bad)==1, ('ocurrencias: %d' % s.count(bad))
+          s=s.replace(bad,good)
+          assert 'Talla 2' not in s
+          open(p,'w',encoding='utf-8').write(s)
+          open('/tmp/a.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])
+          PY
+          node --check /tmp/a.js
+          git rm -q .github/workflows/naryae-delantal.yml
           git config user.name "ynluxx"
           git config user.email "naranjobrehinnne@gmail.com"
-          git diff --stat
-          git commit -am "Quita la Talla 2 del delantal (precio fuera de la lista 2027)"
+          git commit -m "Corrige el delantal: solo las tallas con precio en la lista 2027"
           git push origin HEAD:main
