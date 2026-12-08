@@ -1,0 +1,27 @@
+name: fichas-colegios
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Aplicar
+        run: |
+          set -euo pipefail
+          python3 scripts/build-fichas.py
+          bash scripts/check-syntax.sh
+          git rm -q .github/workflows/fichas-colegios.yml
+          git add -A
+          git config user.name "ynluxx"
+          git config user.email "naranjobrehinnne@gmail.com"
+          git diff --cached --stat
+          git commit -m "Fichas por colegio, con ancla propia y datos estructurados"
+          git push origin HEAD:main
