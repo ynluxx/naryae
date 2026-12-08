@@ -1,0 +1,39 @@
+name: quitar-casilla-fotos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Quitar la casilla de fotos y validar
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          a = '<label class="checkbox-label"><input type="checkbox" id="f-nophoto"> <span>No autorizo que fotografíen mi pedido para redes sociales</span></label>'
+          b = "if($('f-nophoto').checked)extra.push('No autorizo fotografiar mi pedido para redes sociales.');"
+          assert s.count(a) == 1, ('casilla: %d' % s.count(a))
+          assert s.count(b) == 1, ('whatsapp: %d' % s.count(b))
+          s = s.replace(a, '').replace(b, '')
+          assert 'f-nophoto' not in s
+          assert 'No autorizo' not in s
+          open(p, 'w', encoding='utf-8').write(s)
+          print('casilla y frase de WhatsApp eliminadas')
+          PY
+          chmod +x scripts/check-syntax.sh
+          bash scripts/check-syntax.sh
+          git rm -q .github/workflows/quitar-casilla-fotos.yml
+          git add -A
+          git config user.name "ynluxx"
+          git config user.email "naranjobrehinnne@gmail.com"
+          git diff --cached --stat
+          git commit -m "Quita la casilla de autorizacion de fotos del formulario"
+          git push origin HEAD:main
